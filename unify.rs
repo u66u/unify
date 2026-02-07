@@ -241,6 +241,7 @@ struct BitUnify {
     dag: FlatDag,
     parent_of: Vec<usize>,
     reach: Vec<Bits>,
+    ancestors: Vec<Bits>,
 }
 impl BitUnify {
     fn new(left: &Term, right: &Term) -> (Self, usize, usize) {
@@ -251,11 +252,14 @@ impl BitUnify {
         let node_count = dag.kinds.len();
         let parent_of = (0..node_count).collect::<Vec<_>>();
         let reach = dag.initial_reach.clone();
+        let ancestors = dag.ancestors.clone();
+
         (
             Self {
                 dag,
                 parent_of,
                 reach,
+                ancestors,
             },
             l_root,
             r_root,
@@ -263,9 +267,10 @@ impl BitUnify {
     }
     #[inline(always)]
     fn reset(&mut self) {
-        for node in 0..self.parent_of.len() {
-            self.parent_of[node] = node;
-            self.reach[node] = self.dag.initial_reach[node].clone();
+        for i in 0..self.parent_of.len() {
+            self.parent_of[i] = i;
+            self.reach[i] = self.dag.initial_reach[i].clone();
+            self.ancestors[i] = self.dag.ancestors[i].clone();
         }
     }
     #[inline(always)]
@@ -289,7 +294,7 @@ impl BitUnify {
     }
     #[inline(always)]
     fn propagate_reach(&mut self, variable: usize, term: usize) {
-        let mut affected = self.dag.ancestors[variable].clone();
+        let mut affected = self.ancestors[variable].clone();
         while let Some(node) = affected.take_lsb() {
             let term_reach = self.reach[term].clone();
             self.reach[node].or_assign(&term_reach);
@@ -298,6 +303,11 @@ impl BitUnify {
     }
     #[inline(always)]
     fn bind(&mut self, variable: usize, term: usize) {
+        if self.is_var(term) {
+            let var_anc = self.ancestors[variable].clone();
+            self.ancestors[term].or_assign(&var_anc);
+            self.ancestors[term].set(variable);
+        }
         self.parent_of[variable] = term;
         self.propagate_reach(variable, term);
     }
