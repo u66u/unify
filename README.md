@@ -45,9 +45,9 @@ node:       5  4  3  2  1  0
 ---
 mask:       0  0  0  0  1  0  =  0b000010  (only node 1 is a variable... err, "X")
 ---
-                0  1  0  0  0  0  =  0b010000  (node 4 is also a variable... "Y")
+            0  1  0  0  0  0  =  0b010000  (node 4 is also a variable... "Y")
 ---
-result:      0  1  0  0  1  0  =  0b010010  ← "which nodes are variables?"
+result:     0  1  0  0  1  0  =  0b010010  ← "which nodes are variables?"
 ```
 
 On top of that, for each node, you build a number that answers "who can I eventually reach?"
